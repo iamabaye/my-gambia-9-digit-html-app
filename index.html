@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gambia 9-Digit Contact Updater</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1A2B;
+    --bg-panel:#132542;
+    --bg-panel-2:#0F2038;
+    --line:#233a5c;
+    --ink:#F3EFE6;
+    --ink-dim:#9FB0C6;
+    --ink-faint:#6A7E9C;
+    --red:#E14B4B;
+    --red-dim:#3A1B22;
+    --blue:#4C7CF3;
+    --blue-dim:#17233F;
+    --green:#4FBE68;
+    --green-dim:#132C1D;
+    --gold:#F2B705;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(76,124,243,0.16), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(225,75,75,0.10), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-dim);font-weight:600;
+  }
+  .countdown{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;color:var(--gold);
+    border:1px solid rgba(242,183,5,0.35);
+    background:rgba(242,183,5,0.07);
+    padding:6px 12px;border-radius:999px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{margin-bottom:44px;}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(30px,5vw,46px);
+    line-height:1.08;
+    margin:0 0 18px;
+    max-width:14ch;
+  }
+  h1 em{font-style:italic;font-weight:500;color:var(--gold);}
+  .sub{
+    color:var(--ink-dim);
+    font-size:16px;
+    max-width:56ch;
+    margin:0 0 28px;
+  }
+  .sub b{color:var(--ink);font-weight:600;}
+
+  .digit-demo{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:clamp(20px,4vw,30px);
+    margin-bottom:30px;
+    padding:18px 20px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+  .digit-demo .old{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--ink-faint);text-decoration-thickness:1.5px;}
+  .digit-demo .arrow{color:var(--ink-faint);font-size:16px;}
+  .digit-demo .chip{
+    display:inline-block;
+    background:var(--gold);
+    color:#1a1503;
+    border-radius:6px;
+    padding:1px 6px;
+    margin-right:2px;
+    animation:drop-in .5s cubic-bezier(.2,.9,.3,1.3) both;
+    animation-delay:.15s;
+  }
+  .digit-demo .rest{color:var(--ink);}
+  @keyframes drop-in{
+    from{transform:translateY(-10px);opacity:0;}
+    to{transform:translateY(0);opacity:1;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .digit-demo .chip{animation:none;}
+  }
+
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{
+    flex:1 1 160px;
+    border-radius:12px;padding:14px 16px;
+    border:1px solid var(--line);
+  }
+  .stat .label{font-size:12px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+  .stat .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;}
+  .stat.africell{background:var(--red-dim);}
+  .stat.africell .val{color:var(--red);}
+  .stat.qcell{background:var(--green-dim);}
+  .stat.qcell .val{color:var(--green);}
+  .stat.comium{background:var(--blue-dim);}
+  .stat.comium .val{color:var(--blue);}
+
+  /* ---------- upload ---------- */
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    margin-bottom:24px;
+  }
+  .dropzone{
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    padding:38px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--gold);
+    background:rgba(242,183,5,0.04);
+  }
+  .dropzone .icon{font-size:28px;margin-bottom:10px;}
+  .dropzone .title{font-weight:600;font-size:16px;margin-bottom:4px;}
+  .dropzone .hint{font-size:13.5px;color:var(--ink-dim);}
+  input[type=file]{display:none;}
+  .browse-btn{
+    display:inline-block;margin-top:14px;
+    background:var(--ink);color:#0E1A2B;
+    font-weight:600;font-size:14px;
+    padding:9px 18px;border-radius:999px;
+    border:none;cursor:pointer;
+  }
+  .browse-btn:hover{background:#fff;}
+  #fileError{color:var(--red);font-size:13.5px;margin-top:14px;display:none;}
+
+  /* ---------- results ---------- */
+  .summary-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+    border-radius:999px;padding:6px 13px;border:1px solid var(--line);
+    color:var(--ink-dim);
+  }
+  .pill b{color:var(--ink);}
+  .pill.africell{border-color:rgba(225,75,75,.4);color:var(--red);}
+  .pill.qcell{border-color:rgba(79,190,104,.4);color:var(--green);}
+  .pill.comium{border-color:rgba(76,124,243,.4);color:var(--blue);}
+
+  .bulk-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:13.5px;color:var(--ink-dim);
+    padding:14px 16px;margin-bottom:18px;
+    background:var(--bg-panel-2);border:1px solid var(--line);border-radius:10px;
+  }
+  select, .fake-select{
+    font-family:'Inter',sans-serif;font-size:13.5px;
+    background:var(--bg-panel);color:var(--ink);
+    border:1px solid var(--line);border-radius:7px;
+    padding:6px 9px;
+  }
+  .bulk-row button{
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+    background:transparent;color:var(--gold);border:1px solid rgba(242,183,5,0.4);
+    border-radius:7px;padding:6px 12px;cursor:pointer;
+  }
+  .bulk-row button:hover{background:rgba(242,183,5,0.08);}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;}
+  thead th{
+    text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-faint);font-weight:600;
+    padding:12px 14px;border-bottom:1px solid var(--line);
+    white-space:nowrap;background:var(--bg-panel-2);
+  }
+  tbody td{
+    padding:12px 14px;border-bottom:1px solid var(--line);
+    vertical-align:middle;white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:rgba(255,255,255,0.02);}
+  .name-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:13.5px;}
+  .num-old{color:var(--ink-dim);}
+  .num-new .chip{
+    background:var(--gold);color:#1a1503;border-radius:5px;padding:1px 5px;margin-right:3px;font-weight:600;
+  }
+  .num-new.africell .chip{background:var(--red);color:#2a0d0d;}
+  .num-new.qcell .chip{background:var(--green);color:#0c2211;}
+  .num-new.comium .chip{background:var(--blue);color:#0c1a3a;}
+  .status-tag{font-size:12px;color:var(--ink-faint);font-style:italic;}
+  .status-tag.already{color:var(--green);font-style:normal;}
+  .status-tag.irregular{color:var(--red);font-style:normal;}
+
+  .download-row{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+    margin-top:22px;
+  }
+  .dl-btn{
+    background:var(--gold);color:#1a1503;font-weight:700;font-size:15px;
+    border:none;border-radius:999px;padding:13px 26px;cursor:pointer;
+  }
+  .dl-btn:hover{background:#ffcb2e;}
+  .dl-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .fine{font-size:12.5px;color:var(--ink-faint);}
+
+  footer{
+    margin-top:56px;padding-top:22px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--ink-faint);
+  }
+  footer a{color:var(--ink-dim);}
+
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow">PURA National Numbering Migration</span>
+    <span class="countdown" id="countdown"></span>
+  </header>
+
+  <section class="hero">
+    <h1>Every phone number in the Gambia is gaining <em>two digits.</em></h1>
+    <p class="sub">
+      From 4 September 2026, PURA is moving the country from 7-digit to 9-digit mobile numbers.
+      <b>Africell</b> numbers get an <b>87</b> in front, <b>QCell</b> gets <b>83</b>, and <b>Comium</b> gets <b>86</b>.
+      Old 7-digit numbers stop working on 30 November 2026. Upload your exported contacts below and this tool
+      updates every number for you &mdash; entirely in your browser, nothing is uploaded anywhere.
+    </p>
+
+    <div class="digit-demo" aria-hidden="true">
+      <span class="old">071 2345</span>
+      <span class="arrow">&rarr;</span>
+      <span><span class="chip">87</span><span class="rest">0 771 2345</span></span>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat africell"><div class="label">Africell</div><div class="val">+ 87</div></div>
+      <div class="stat qcell"><div class="label">QCell</div><div class="val">+ 83</div></div>
+      <div class="stat comium"><div class="label">Comium</div><div class="val">+ 86</div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="uploadSection">
+    <div class="dropzone" id="dropzone">
+      <div class="icon">&#128190;</div>
+      <div class="title">Drop your exported .vcf file here</div>
+      <div class="hint">Export your contacts as a vCard (.vcf) file from your phone, then drop it here or browse.</div>
+      <button class="browse-btn" id="browseBtn" type="button">Choose a .vcf file</button>
+      <input type="file" id="fileInput" accept=".vcf,text/vcard,text/x-vcard">
+    </div>
+    <div id="fileError"></div>
+  </section>
+
+  <section class="results" id="resultsSection" hidden>
+
+    <div class="summary-strip" id="summaryStrip"></div>
+
+    <div class="bulk-row" id="bulkRow" hidden>
+      <span id="bulkLabel">Some numbers didn't match a known Africell / QCell / Comium pattern (could be Gamcel, a landline, or already updated). Set them all to:</span>
+      <select id="bulkSelect">
+        <option value="none">Leave unchanged</option>
+        <option value="africell">Africell &mdash; add 87</option>
+        <option value="qcell">QCell &mdash; add 83</option>
+        <option value="comium">Comium &mdash; add 86</option>
+      </select>
+      <button id="bulkApply" type="button">Apply to all unresolved</button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Contact</th>
+            <th>Current number</th>
+            <th></th>
+            <th>New number</th>
+            <th>Carrier</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="download-row">
+      <span class="fine" id="downloadFine"></span>
+      <button class="dl-btn" id="downloadBtn">Download updated .vcf</button>
+    </div>
+  </section>
+
+  <footer>
+    Everything happens locally in your browser &mdash; your contacts file is never uploaded or sent anywhere.
+    Gamtel and Gamcel numbers aren't part of this migration yet, so those are left unchanged.
+    Always double-check a few contacts after importing the new file.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- countdown ----------
+  var el = document.getElementById('countdown');
+  var start = new Date('2026-09-04T00:00:00');
+  var cutoff = new Date('2026-11-30T23:59:59');
+  var now = new Date();
+  if (now < start){
+    var days = Math.ceil((start - now) / 86400000);
+    el.textContent = days + ' day' + (days===1?'':'s') + ' until dual-format transition begins';
+  } else if (now <= cutoff){
+    var daysLeft = Math.ceil((cutoff - now) / 86400000);
+    el.textContent = daysLeft + ' day' + (daysLeft===1?'':'s') + ' until 7-digit numbers stop working';
+  } else {
+    el.textContent = '7-digit numbers no longer work';
+  }
+
+  var PREFIXES = { africell:'87', qcell:'83', comium:'86' };
+  var CARRIER_LABEL = { africell:'Africell', qcell:'QCell', comium:'Comium', none:'Not detected' };
+
+  function analyzeNumber(value){
+    var digits = (value || '').replace(/\D/g,'');
+    var info = { digits: digits, local7: null, countryCode:false, leadingZero:false, status:'ok', already:false, carrier:'none' };
+
+    if (digits.length === 12 && digits.slice(0,3) === '220' && ['87','83','86'].indexOf(digits.slice(3,5)) !== -1){
+      info.already = true; info.status = 'already'; return info;
+    }
+    if (digits.length === 9 && ['87','83','86'].indexOf(digits.slice(0,2)) !== -1){
+      info.already = true; info.status = 'already'; return info;
+    }
+    if (digits.length === 10 && digits.slice(0,3) === '220'){
+      info.local7 = digits.slice(3); info.countryCode = true;
+    } else if (digits.length === 7){
+      info.local7 = digits;
+    } else if (digits.length === 8 && digits.charAt(0) === '0'){
+      info.local7 = digits.slice(1); info.leadingZero = true;
+    } else {
+      info.status = 'irregular'; return info;
+    }
+
+    var d1 = info.local7.charAt(0), d2 = info.local7.slice(0,2);
+    if (d1 === '2' || d1 === '7' || d2 === '40' || d2 === '41'){
+      info.carrier = 'africell';
+    } else if (d1 === '3' || ['50','51','52','53','58','59'].indexOf(d2) !== -1){
+      info.carrier = 'qcell';
+    } else if (d1 === '6'){
+      info.carrier = 'comium';
+    } else {
+      info.carrier = 'none';
+    }
+    return info;
+  }
+
+  function buildNewValue(entry){
+    if (entry.already || entry.status === 'irregular' || entry.carrier === 'none'){
+      return entry.originalValue;
+    }
+    var prefix = PREFIXES[entry.carrier];
+    var new9 = prefix + entry.local7;
+    if (entry.countryCode) return '+220' + new9;
+    if (entry.leadingZero) return '0' + new9;
+    return new9;
+  }
+
+  function parseVcf(text){
+    var normalized = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+    var lines = normalized.split('\n');
+    var entries = [];
+    var currentName = 'Unnamed contact';
+    var nameFromFN = false;
+
+    lines.forEach(function(line, idx){
+      if (/^BEGIN:VCARD/i.test(line)){ currentName = 'Unnamed contact'; nameFromFN = false; }
+      var fn = line.match(/^FN:(.*)$/i);
+      if (fn){
+        var v = fn[1].trim();
+        if (v){ currentName = v; nameFromFN = true; }
+      }
+      if (!nameFromFN){
+        var n = line.match(/^N:(.*)$/i);
+        if (n){
+          var parts = n[1].split(';');
+          var composed = [parts[1], parts[0]].filter(function(p){ return p; }).join(' ').trim();
+          if (composed) currentName = composed;
+        }
+      }
+      var tel = line.match(/^(TEL[^:]*):(.*)$/i);
+      if (tel){
+        var prop = tel[1];
+        var value = tel[2].trim();
+        var info = analyzeNumber(value);
+        entries.push({
+          lineIndex: idx,
+          name: currentName,
+          prop: prop,
+          originalValue: value,
+          digits: info.digits,
+          local7: info.local7,
+          countryCode: info.countryCode,
+          leadingZero: info.leadingZero,
+          status: info.status,
+          already: info.already,
+          carrier: info.carrier
+        });
+      }
+    });
+
+    return { lines: lines, entries: entries };
+  }
+
+  // ---------- state ----------
+  var state = null;
+  var currentFilename = 'contacts';
+
+  var dropzone = document.getElementById('dropzone');
+  var fileInput = document.getElementById('fileInput');
+  var browseBtn = document.getElementById('browseBtn');
+  var fileError = document.getElementById('fileError');
+  var resultsSection = document.getElementById('resultsSection');
+  var resultsBody = document.getElementById('resultsBody');
+  var summaryStrip = document.getElementById('summaryStrip');
+  var bulkRow = document.getElementById('bulkRow');
+  var bulkSelect = document.getElementById('bulkSelect');
+  var bulkApply = document.getElementById('bulkApply');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var downloadFine = document.getElementById('downloadFine');
+
+  browseBtn.addEventListener('click', function(){ fileInput.click(); });
+  dropzone.addEventListener('click', function(){ fileInput.click(); });
+  dropzone.addEventListener('dragover', function(e){ e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', function(){ dropzone.classList.remove('drag'); });
+  dropzone.addEventListener('drop', function(e){
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', function(){
+    if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file){
+    fileError.style.display = 'none';
+    currentFilename = file.name.replace(/\.vcf$/i, '') || 'contacts';
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var text = e.target.result;
+      if (!/BEGIN:VCARD/i.test(text)){
+        fileError.textContent = "That doesn't look like a .vcf contacts file — couldn't find any BEGIN:VCARD entries.";
+        fileError.style.display = 'block';
+        resultsSection.hidden = true;
+        return;
+      }
+      state = parseVcf(text);
+      // apply initial auto-detected carriers to the working lines
+      state.entries.forEach(function(entry){
+        entry.newValue = buildNewValue(entry);
+        if (entry.newValue !== entry.originalValue){
+          state.lines[entry.lineIndex] = entry.prop + ':' + entry.newValue;
+        }
+      });
+      render();
+    };
+    reader.onerror = function(){
+      fileError.textContent = "Couldn't read that file. Please try exporting your contacts again.";
+      fileError.style.display = 'block';
+    };
+    reader.readAsText(file);
+  }
+
+  function formatNew(entry){
+    if (entry.already) return '<span class="mono num-old">' + escapeHtml(entry.originalValue) + '</span> <span class="status-tag already">already 9-digit</span>';
+    if (entry.status === 'irregular') return '<span class="mono num-old">' + escapeHtml(entry.originalValue) + '</span> <span class="status-tag irregular">unrecognised format</span>';
+    if (entry.carrier === 'none') return '<span class="mono num-old">' + escapeHtml(entry.originalValue) + '</span> <span class="status-tag">unchanged</span>';
+    var prefix = PREFIXES[entry.carrier];
+    var lead = entry.countryCode ? '+220 ' : (entry.leadingZero ? '0' : '');
+    var rest = entry.local7.slice(0,3) + ' ' + entry.local7.slice(3);
+    return '<span class="mono num-new ' + entry.carrier + '">' + lead + '<span class="chip">' + prefix + '</span>' + rest + '</span>';
+  }
+
+  function carrierSelectHtml(entry, idx){
+    if (entry.already || entry.status === 'irregular') return '<span class="fine">&mdash;</span>';
+    var opts = ['none','africell','qcell','comium'];
+    var html = '<select class="carrier-select" data-idx="' + idx + '">';
+    opts.forEach(function(o){
+      html += '<option value="' + o + '"' + (entry.carrier === o ? ' selected' : '') + '>' +
+        (o === 'none' ? 'Leave unchanged' : CARRIER_LABEL[o] + ' (' + PREFIXES[o] + ')') +
+        '</option>';
+    });
+    html += '</select>';
+    return html;
+  }
+
+  function escapeHtml(s){
+    return (s || '').replace(/[&<>"]/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+    });
+  }
+
+  function render(){
+    resultsSection.hidden = false;
+
+    // table
+    resultsBody.innerHTML = state.entries.map(function(entry, idx){
+      return '<tr>' +
+        '<td class="name-cell">' + escapeHtml(entry.name) + '</td>' +
+        '<td class="mono num-old">' + escapeHtml(entry.originalValue) + '</td>' +
+        '<td class="fine">&rarr;</td>' +
+        '<td data-newcell="' + idx + '">' + formatNew(entry) + '</td>' +
+        '<td data-selectcell="' + idx + '">' + carrierSelectHtml(entry, idx) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    // wire up selects
+    Array.prototype.forEach.call(resultsBody.querySelectorAll('.carrier-select'), function(sel){
+      sel.addEventListener('change', function(){
+        var idx = parseInt(sel.getAttribute('data-idx'), 10);
+        applyCarrier(idx, sel.value);
+      });
+    });
+
+    updateSummary();
+  }
+
+  function applyCarrier(idx, carrier){
+    var entry = state.entries[idx];
+    entry.carrier = carrier;
+    entry.newValue = buildNewValue(entry);
+    state.lines[entry.lineIndex] = entry.newValue !== entry.originalValue
+      ? entry.prop + ':' + entry.newValue
+      : state.lines[entry.lineIndex]; // keep as-is if reverted to none we still rewrite safely below
+    // always rewrite the line explicitly to stay correct even when reverting to "none"
+    state.lines[entry.lineIndex] = entry.prop + ':' + entry.newValue;
+
+    var newCell = resultsBody.querySelector('[data-newcell="' + idx + '"]');
+    if (newCell) newCell.innerHTML = formatNew(entry);
+    updateSummary();
+  }
+
+  function updateSummary(){
+    var counts = { africell:0, qcell:0, comium:0, unchanged:0, already:0, irregular:0 };
+    var unresolved = 0;
+    state.entries.forEach(function(entry){
+      if (entry.already) counts.already++;
+      else if (entry.status === 'irregular') { counts.irregular++; }
+      else if (entry.carrier === 'none') { counts.unchanged++; unresolved++; }
+      else counts[entry.carrier]++;
+    });
+
+    summaryStrip.innerHTML =
+      '<span class="pill africell"><b>' + counts.africell + '</b> Africell &rarr; +87</span>' +
+      '<span class="pill qcell"><b>' + counts.qcell + '</b> QCell &rarr; +83</span>' +
+      '<span class="pill comium"><b>' + counts.comium + '</b> Comium &rarr; +86</span>' +
+      '<span class="pill"><b>' + counts.already + '</b> already 9-digit</span>' +
+      '<span class="pill"><b>' + counts.unchanged + '</b> unchanged / not detected</span>' +
+      (counts.irregular ? '<span class="pill"><b>' + counts.irregular + '</b> unrecognised format</span>' : '');
+
+    bulkRow.hidden = unresolved === 0;
+
+    downloadFine.textContent = state.entries.length + ' number' + (state.entries.length===1?'':'s') + ' found across your contacts.';
+  }
+
+  bulkApply.addEventListener('click', function(){
+    var choice = bulkSelect.value;
+    state.entries.forEach(function(entry, idx){
+      if (!entry.already && entry.status !== 'irregular' && entry.carrier === 'none' && choice !== 'none'){
+        applyCarrier(idx, choice);
+        var sel = resultsBody.querySelector('.carrier-select[data-idx="' + idx + '"]');
+        if (sel) sel.value = choice;
+      }
+    });
+  });
+
+  downloadBtn.addEventListener('click', function(){
+    if (!state) return;
+    var text = state.lines.join('\r\n');
+    var blob = new Blob([text], { type: 'text/vcard;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = currentFilename + '-9digit.vcf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+
+})();
+</script>
+</body>
+</html>
